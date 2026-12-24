@@ -534,9 +534,17 @@ function renderHero(){
     label.textContent = "Pocket money left"; amt.textContent = fmt(t.pocketLeft); sub.textContent = s;
     if (t.pocketLeft < 0) amt.classList.add("neg");
   } else if (viewKey > curKey) {
-    label.textContent = "Pocket money for " + monthName(viewKey);
-    amt.textContent = fmt(t.pocket);
-    sub.textContent = t.pocket > 0 ? `About ${fmt0(t.pocket / (daysIn(viewKey) / 7))} a week.` : "No pocket money planned yet.";
+    const used = t.pocketLeft !== t.pocket;
+    label.textContent = (used ? "Pocket money left for " : "Pocket money for ") + monthName(viewKey);
+    amt.textContent = fmt(t.pocketLeft);
+    let s;
+    if (t.pocketLeft > 0) s = `About ${fmt0(t.pocketLeft / (daysIn(viewKey) / 7))} a week.`;
+    else if (t.pocketLeft < 0) s = `You’re already ${fmt(-t.pocketLeft)} over for this month.`;
+    else s = used ? "Nothing left to spend this month." : "No pocket money planned yet.";
+    if (used && t.pocketLeft > 0) s += ` ${fmt(r2(t.pocket - t.pocketLeft))} of ${fmt(t.pocket)} is already used.`;
+    if (t.over > 0) s += ` That includes ${fmt(t.over)} over on ${joinNames(t.overLines)}.`;
+    sub.textContent = s;
+    if (t.pocketLeft < 0) amt.classList.add("neg");
   } else {
     label.textContent = "Left at the end of " + monthName(viewKey);
     amt.textContent = fmt(t.pocketLeft);
